@@ -1,0 +1,17 @@
+--- SIMULATION ANALYSIS ---
+
+1. Maximum Throughputs:
+- Pure ALOHA: Max S = 0.2000 at G = 0.40
+- Slotted ALOHA: Max S = 0.4033 at G = 1.20
+- CSMA/CD: Max S = 0.7400 at G = 0.90
+- CSMA/CA: Max S = 0.5967 at G = 0.60
+
+2. High Load Performance (G=3.00):
+- Best Protocol: Slotted ALOHA maintains higher stability.
+- Most Inefficient: Pure ALOHA degrades severely.
+
+3. Real-World Mapping (Derived from Simulation Results):
+- Pure ALOHA -> Satellite / Simple IoT -> Low throughput but suitable for uncoordinated, long-delay links where simplicity is key.
+- Slotted ALOHA -> RFID / Cellular (RACH) -> Synchronization improves throughput efficiency significantly over Pure ALOHA.
+- CSMA/CD -> Wired Ethernet -> Shows very high peak efficiency but drops sharply at elevated loads. Excellent for wired environments where collision detection is fast and robust.
+- CSMA/CA -> Wi-Fi (802.11) -> Demonstrates superior resilience at high network congestion. Best suited for wireless networks where collision detection is impossible, utilizing collision avoidance to maintain stability.

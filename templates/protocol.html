@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ protocol.name }} Details - Network Simulation</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .detail-card { margin-top: 2rem; padding: 2rem; }
+        .detail-card h3 { color: var(--primary); font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--card-border); padding-bottom: 0.5rem; }
+        .formula-box { background: rgba(88, 166, 255, 0.1); border-left: 4px solid var(--primary); padding: 1rem 1.5rem; font-family: monospace; font-size: 1.2rem; color: #58a6ff; margin: 1rem 0; border-radius: 0 0.25rem 0.25rem 0; }
+        .pros-cons-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+        .pros-box { background: rgba(46, 204, 113, 0.05); border: 1px solid rgba(46, 204, 113, 0.2); padding: 1.5rem; border-radius: 0.5rem; }
+        .cons-box { background: rgba(231, 76, 60, 0.05); border: 1px solid rgba(231, 76, 60, 0.2); padding: 1.5rem; border-radius: 0.5rem; }
+        .pros-box h4 { color: #2ecc71; margin-top: 0; }
+        .cons-box h4 { color: #e74c3c; margin-top: 0; }
+        .pros-box ul, .cons-box ul { padding-left: 1.25rem; margin: 0; }
+        .pros-box li, .cons-box li { margin-bottom: 0.5rem; }
+        @media (max-width: 768px) {
+            .pros-cons-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 style="background: none; -webkit-text-fill-color: var(--primary);">{{ protocol.name }}</h1>
+            <p>Detailed Protocol Functionality & Specifications</p>
+        </header>
+
+        <section class="card detail-card">
+            <!-- Close Tab navigation -->
+            <button onclick="window.close()" class="btn-secondary" style="border-color:var(--danger); color:var(--danger); margin-bottom:1.5rem; background:transparent; cursor:pointer;">✖ Close Detail View</button>
+
+            <div class="card-content" style="border-top:none; padding:0;">
+                
+                <h3>About</h3>
+                <p style="font-size: 1.1rem; line-height: 1.8; color: var(--text-color);">
+                    {{ protocol.desc }}
+                </p>
+                
+                {{ protocol.diagram|safe }}
+
+                {% if protocol.formula %}
+                <h3>Mathematical Formula (S vs G)</h3>
+                <div class="formula-box">
+                    {{ protocol.formula|safe }}
+                </div>
+                {% endif %}
+                
+                <h3>Performance Peak</h3>
+                <p style="color: var(--text-color); font-size: 1.05rem;">
+                    <strong>{{ protocol.peak }}</strong>
+                </p>
+
+                <div class="pros-cons-grid">
+                    <div class="pros-box">
+                        <h4>Advantages</h4>
+                        <ul>
+                            {% for pro in protocol.pros %}
+                            <li>{{ pro }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="cons-box">
+                        <h4>Disadvantages</h4>
+                        <ul>
+                            {% for con in protocol.cons %}
+                            <li>{{ con }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>

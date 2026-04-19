@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Protocols Simulation</title>
+    <meta name="description" content="Simulation and performance analysis of MAC protocols including Pure ALOHA, Slotted ALOHA, CSMA/CD, and CSMA/CA.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        function presetValues(start, end, step) {
+            document.getElementById('g_start').value = start;
+            document.getElementById('g_end').value = end;
+            document.getElementById('step').value = step;
+        }
+
+        function toggleCard(headerElement) {
+            const card = headerElement.parentElement;
+            if (card.classList.contains('collapsed')) {
+                card.classList.remove('collapsed');
+                headerElement.querySelector('.toggle-icon').textContent = '▼';
+            } else {
+                card.classList.add('collapsed');
+                headerElement.querySelector('.toggle-icon').textContent = '▶';
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Simulation of Multiple Access Protocols</h1>
+            <p>Analyze the performance of MAC protocols by adjusting the offered load (G).</p>
+        </header>
+
+        {% if not graph_url %}
+        <section class="card config-panel">
+            <div class="card-header" onclick="toggleCard(this)">
+                <h2>Simulation Parameters</h2>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="card-content">
+                <div class="scenario-buttons">
+                    <button type="button" class="btn-secondary" onclick="presetValues(0.1, 2.0, 0.05)">Show ALOHA Peaks</button>
+                    <button type="button" class="btn-secondary" onclick="presetValues(1.0, 5.0, 0.1)">Show High Load Congestion (CSMA)</button>
+                    <button type="button" class="btn-secondary" onclick="presetValues(0.05, 3.0, 0.1)">Standard Comparative</button>
+                </div>
+                
+                <form action="/" method="POST" class="sim-form">
+                    <div class="input-group">
+                        <label for="g_start">G Start</label>
+                        <input type="number" step="0.01" name="g_start" id="g_start" value="{{ g_start|default(0.1) }}" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="g_end">G End</label>
+                        <input type="number" step="0.01" name="g_end" id="g_end" value="{{ g_end|default(3.0) }}" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="step">Step</label>
+                        <input type="number" step="0.01" name="step" id="step" value="{{ step|default(0.1) }}" required>
+                    </div>
+                    <div class="input-group" style="grid-column: 1 / -1;">
+                        <label for="capacity" style="color:var(--primary);">Network Capacity (Mbps)</label>
+                        <input type="number" step="1" name="capacity" id="capacity" value="{{ capacity|default(100) }}" required style="border-color:var(--primary);">
+                    </div>
+                    <button type="submit" class="btn-primary">Run Simulation</button>
+                </form>
+                
+                <div class="cheatsheet">
+                    <h3>Parameter Definitions</h3>
+                    <ul>
+                        <li><strong>Offered Load (G):</strong> The average amount of traffic generated in the network during a single frame duration. G > 1 means the network is generating more packets than it can handle.</li>
+                        <li><strong>G Start:</strong> The lowest expected load value to begin simulating from.</li>
+                        <li><strong>G End:</strong> The maximum expected load to end the simulation.</li>
+                        <li><strong>Step:</strong> The spacing between data points. Smaller numbers give smoother graphs.</li>
+                    </ul>
+                </div>
+                
+                {% if error %}
+                <div class="alert error">{{ error }}</div>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if graph_url %}
+        <section class="results-panel">
+            <!-- Go Back Navigation -->
+            <div style="margin-bottom: 1.5rem; text-align: left;">
+                <a href="/" class="btn-secondary" style="text-decoration:none; display:inline-block; border-color:var(--primary); color:var(--primary);">← Try Different Values</a>
+            </div>
+
+            <div class="dashboard-top" style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; align-items: stretch;">
+                <div class="card graph-card" style="flex: 1.6; min-width: 450px; margin-bottom: 0;">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <h2>Performance Graph (Efficiency vs Load)</h2>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="card-content">
+                        <!-- Simulated Parameters Tracker Box -->
+                        <div style="background: rgba(88, 166, 255, 0.1); border: 1px solid var(--primary); padding: 0.75rem 1rem; border-radius: 0.25rem; margin-bottom: 1.5rem; color: #58a6ff; font-weight: 500;">
+                            Simulated Parameters: Start G = {{ g_start }}, End G = {{ g_end }}, Step = {{ step }} | Capacity = {{ capacity }} Mbps
+                        </div>
+                        <div class="graph-container" style="flex-direction:column;">
+                            <img src="{{ graph_url }}" alt="Simulation Throughput Graph" class="expandable" onclick="this.classList.toggle('fullscreen-graph')" title="Click to Expand">
+                            <span style="display:block; text-align:center; font-size:0.85rem; color:#8b949e; margin-top:0.75rem; font-style:italic;">Click graph to expand fullscreen</span>
+                        </div>
+                        
+                        <div class="cheatsheet" style="margin-top: 1.5rem;">
+                            <h3>Simulation Curve Analysis</h3>
+                            <ul>
+                                {% for item in cheatsheet_data %}
+                                <li><strong>{{ item.name }}:</strong> {{ item.desc }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card analysis-card" style="flex: 1; min-width: 350px; margin-bottom: 0;">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <h2>Live Simulation Results</h2>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="card-content">
+                        
+                        <!-- High Load Performance moved ABOVE the details grid -->
+                        <div class="high-load-summary" style="margin-bottom: 1.5rem;">
+                            <h4>High Load Performance (G={{ last_g|round(2) }})</h4>
+                            <ul>
+                                <li style="margin-bottom: 0.5rem;"><strong>Most Stable:</strong> <span style="color:var(--primary); font-weight:600;">{{ best_high_load }}</span> efficiently maintains throughput without crashing completely.</li>
+                                <li><strong>Most Inefficient:</strong> <span style="color:var(--danger); font-weight:600;">{{ worst_efficiency }}</span> degrades severely under congestion.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Details Grid -->
+                        <div class="observations-grid" style="grid-template-columns: 1fr;">
+                            {% for obs in observations %}
+                            <div class="obs-card" style="position: relative;">
+                                <!-- Hyperlink for protocol details -->
+                                <a href="/protocol/{{ obs.id }}" target="_blank" class="btn-secondary" style="display:block; text-decoration:none; padding:0.5rem; text-align:center; border-color:var(--primary); color:var(--primary); margin-bottom:1rem;">
+                                    {{ obs.protocol }} Info ↗
+                                </a>
+                                <p class="obs-detail"><strong>Max Throughput (S):</strong> {{ (obs.max_s * 100)|round(1) }}%</p>
+                                <p class="obs-detail"><strong>Achieved at Load (G):</strong> {{ obs.max_g|round(2) }}</p>
+                                <div style="margin-top:0.75rem; padding-top:0.75rem; border-top:1px dashed var(--card-border);">
+                                    <p class="obs-detail" style="color:#58a6ff; font-size:1.05rem;"><strong>Est. Bitrate:</strong> {{ (obs.max_s * capacity)|round(1) }} Mbps</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mapping-card" style="margin-bottom: 1.5rem;">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h2>Real-World Mapping</h2>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-content">
+                    <div class="mapping-table-wrapper">
+                        <table class="real-world-mapping">
+                            <thead>
+                                <tr>
+                                    <th>Protocol</th>
+                                    <th>Real-World System</th>
+                                    <th>Physical Rationale</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in mapping_data %}
+                                <tr>
+                                    <td class="protocol-name">{{ item.protocol }}</td>
+                                    <td class="system-name">{{ item.real_system }}</td>
+                                    <td>{{ item.reason }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</body>
+</html>
